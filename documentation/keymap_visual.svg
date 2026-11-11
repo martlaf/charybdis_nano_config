@@ -776,7 +776,6 @@ rect.held, rect.combo.held {
 <g transform="translate(588, 95)" class="key keypos-15">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key side"/>
 <rect rx="4" ry="4" x="-20" y="-24" width="40" height="40" class="key"/>
-<use href="#mdi:apple-keyboard-caps" xlink:href="#mdi:apple-keyboard-caps" x="-7" y="-11" height="14" width="14.0" class="key tap glyph mdi:apple-keyboard-caps"/>
 </g>
 <g transform="translate(644, 95)" class="key keypos-16">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key side"/>
@@ -824,11 +823,9 @@ rect.held, rect.combo.held {
 <use href="#mdi:apple-keyboard-caps" xlink:href="#mdi:apple-keyboard-caps" x="-7" y="-11" height="14" width="14.0" class="key text_with_symbol tap glyph mdi:apple-keyboard-caps"/>
 <text x="0" y="-24" class="key text_with_symbol shifted">W</text>
 </g>
-<g transform="translate(588, 151)" class="key text_with_symbol keypos-25">
-<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key text_with_symbol side"/>
-<rect rx="4" ry="4" x="-20" y="-24" width="40" height="40" class="key text_with_symbol"/>
-<use href="#mdi:apple-keyboard-caps" xlink:href="#mdi:apple-keyboard-caps" x="-7" y="-11" height="14" width="14.0" class="key text_with_symbol tap glyph mdi:apple-keyboard-caps"/>
-<text x="0" y="-24" class="key text_with_symbol shifted">W</text>
+<g transform="translate(588, 151)" class="key keypos-25">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key side"/>
+<rect rx="4" ry="4" x="-20" y="-24" width="40" height="40" class="key"/>
 </g>
 <g transform="translate(644, 151)" class="key keypos-26">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key side"/>
@@ -1217,7 +1214,7 @@ rect.held, rect.combo.held {
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key side"/>
 <rect rx="4" ry="4" x="-20" y="-24" width="40" height="40" class="key"/>
 <use href="#mdi:undo-variant" xlink:href="#mdi:undo-variant" x="-7" y="-11" height="14" width="14.0" class="key tap glyph mdi:undo-variant"/>
-<text x="0" y="24" class="key hold"><tspan style="font-size: 64%">&amp;bootloader</tspan></text>
+<text x="0" y="24" class="key hold"><tspan style="font-size: 64%">&amp;bootloade…</tspan></text>
 </g>
 <g transform="translate(84, 45)" class="key keypos-1">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key side"/>
