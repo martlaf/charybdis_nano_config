@@ -1,0 +1,215 @@
+**Note:** This was written by Claude Code to troubleshoot a very real hardware issue.
+
+LEFT HALF, "T" KEY (matrix position 1,3): HARDWARE TROUBLESHOOTING GUIDE
+=========================================================================
+
+Symptom: the T key (also home-row shift, mouse v-scroll layer key, and the
+Alt-Tab key on Nav) double-types, drops presses, or releases early while held
+("tttn" instead of "N"). Fine for days, then nearly unusable.
+
+
+1. WHAT IS ALREADY ESTABLISHED
+------------------------------
+Measured on the left half over USB (tools/keyprobe.py), below the keymap:
+
+ * With debounce off, T produced 582 edges for about 34 words (a clean key
+   gives about 136). Most chatter intervals are under 2 ms, with a tail to
+   about 20 ms.
+ * Keys sharing T's row 1 (R, S, G) and column 3 (P, D, Space) are clean.
+   So the row-1 line, the column-3 line, their MCU pins (ZMK `pro_micro 18`
+   and `pro_micro 6`) and the firmware are not the cause.
+ * The switch was replaced and the fault stayed at the position.
+ * A (1,0) showed one small chatter burst and V (2,4) a few; too little data to
+   call. If they grow, suspect board-wide contamination (flux, moisture)
+   instead of one bad joint.
+ * Not verified: that the diode is faulty, that a joint is cracked, anything
+   about the physical board. Everything below is how to find out.
+
+Electrical path of one key (row2col diode direction, set in charybdis.dtsi):
+
+    row-1 line --[switch (+hotswap socket)]--[diode]-- column-3 line
+    nice!nano pin 18                                    nice!nano pin 6
+
+Rows are driven high; columns are inputs with a pull-down. A press shows up as
+the column rising. The diode points row -> column: anode toward the row,
+cathode (the banded end) toward the column.
+
+Parts unique to T's position, in order of suspicion:
+
+  1. The diode and its two solder joints (the only part nothing else shares).
+  2. The hotswap socket and its joints, if your board has them (the switch
+     is already replaced, so the socket contacts and joints are next).
+  3. The switch pads / plated holes you reflowed, and the vias and short
+     traces between pad, diode and the two shared lines.
+  4. Flux residue or moisture leaking between nearby pads.
+
+Not suspects: the shared row/column traces and the nice!nano pins.
+
+I did not inspect your board. I do not know whether it has hotswap sockets,
+what diode it uses, or which side the diodes sit on. Use the board's own
+silkscreen and compare against a neighbour (see "Control position").
+
+
+2. SAFETY AND PREPARATION
+-------------------------
+ * Unplug USB AND disconnect the battery (or set the power switch off, and
+   still unplug the battery if you will use the soldering iron). Never solder
+   or probe pads with a LiPo connected.
+ * Touch grounded metal before handling the nice!nano. No ESD risk to the
+   switches, a real one to the MCU.
+ * Tools: multimeter with diode and continuity modes, magnifier or phone macro
+   camera, flux (no-clean is fine), fine solder, iron at 320-350 C, solder
+   wick, 99% isopropyl alcohol with a soft brush, insulated tweezers, spare
+   diodes of the same type (read the marking on the existing one first), and a
+   spare hotswap socket if the board uses them.
+ * Photograph the T position and the G position (1,4) before touching either.
+
+Control position: the G key (1,4) shares T's row and is clean. Do every test
+on G too. A reading on T means nothing until you know what a good position
+reads on the same board with the same meter.
+
+
+3. BASELINE (BEFORE ANY HARDWARE CHANGE)
+----------------------------------------
+Use the diagnostic firmware (branch diag/debounce-0, debounce 0) on the left
+half, so chatter is visible. Typing is worse with it; that is expected.
+
+  python3 -I tools/keyprobe.py capture --out ~/keyprobe.log        (Ctrl-C ends)
+  python3 -I tools/keyprobe.py analyze ~/keyprobe.log --key 1,3
+
+Type "Next" (shift via T, then the word) 30 times, then the keys A R S G and P D
+40 times each. Record the T row: edges, "<5ms", "<20ms". Keep this as your
+baseline; every later step is compared against it. A healthy key shows
+2 edges per press and 0 in "<20ms".
+
+The log appends across runs. A reboot (reflash) starts a new segment and
+`analyze` reads the latest one. Use --segment N for an earlier one.
+
+
+4. TEST LADDER (cheapest and most decisive first)
+-------------------------------------------------
+
+Step A: visual inspection (switch removed)
+  Under magnification and good light, look at T's pads, diode and socket, and
+  compare with G's:
+   - dull, grainy or ring-cracked joints; a joint that looks like a ball
+     sitting on the pad (not wetted);
+   - lifted pads, cracked or scratched traces, via barrels with cracks;
+   - sticky or white/brown flux residue between pads;
+   - a diode sitting crooked or one end not fully wetted.
+  A defect here is a probable cause; go to Step F for that part. Still run B-D
+  to confirm, since the real fault can sit next to the visible one.
+
+Step B: bridge test (decisive: splits switch+socket from the rest)
+  Power on, diag firmware running, keyprobe capturing. With the switch removed,
+  touch insulated tweezers across the two electrical pads of the position
+  (the two switch-footprint holes; with a hotswap socket, the two socket pads
+  on the back of the board, on the PCB side of the solder joints) and release,
+  about 50 times, firmly and evenly. Do the same 50 times on G.
+  Read the keyprobe edges for each position:
+
+   T chatters, G clean   -> the fault is in the board path of T: diode, its
+                            joints, vias or traces. Go to C and D.
+   T clean (like G)      -> the board path is fine; the fault is the switch
+                            contact: the hotswap socket contacts or the socket
+                            joints, or the switch legs. Go to Step F2.
+   Both chatter          -> your technique, not the board; firm pressure,
+                            clean tweezer tips, retry.
+
+  Hand contact is imperfect, so only the comparison with G counts.
+
+Step C: diode and continuity (unpowered, battery out, USB out, switch removed)
+  Multimeter in diode mode. Find the row-side pad: the one with low resistance
+  (a few ohms) to the pin-18 pad on the nice!nano, shared with the other
+  row-1 positions. The other pad is the column side.
+   - Red on the row-side pad, black on the column-side pad: expect a forward
+     drop, typically 0.45-0.70 V (about 0.2-0.4 V for a Schottky). Do not
+     trust the absolute number; trust the match with G.
+   - Leads reversed: expect "OL" (open). Anything else is a leaking diode or
+     leakage on the board.
+   - While measuring, wiggle the diode with tweezers and flex the board gently.
+     A reading that jumps, drifts or goes OL is an intermittent joint.
+  Resistance mode, pad to pad:
+   - Row-side pad to the pin-18 pad: compare with G's. A higher or unstable
+     value means a cracked trace, via or joint on the row side.
+   - Column-side pad through the diode to the pin-6 pad (diode mode, red on the
+     pad side, black on the pin side): compare with G.
+  Leakage: resistance between T's two pads, and each pad to GND, with the board
+  dry: expect OL or megaohms. Hundreds of kilohms means flux residue or
+  moisture. Clean (Step F3) and measure again.
+
+  Verdicts:
+   forward drop differs from G, or jumps  -> diode/joint: reflow, then replace
+   reverse not OL                         -> leaking diode or contamination
+   row-side resistance high/unstable      -> trace, via or joint on the row side
+   everything matches G                   -> go to D
+
+Step D: powered voltages (optional, only if B pointed at the board path)
+  USB on, diag firmware running, switch removed. Black probe on GND, red on:
+   - T's row-side pad: expect the row-high level (about 3.0-3.3 V while the row
+     is driven) or the idle level the neighbours show; compare with G.
+   - T's column-side pad: expect about 0 V with the switch open.
+   - With the tweezers bridging the pads: the column-side pad rises to about
+     the row level minus the diode drop (roughly 2.4-2.7 V).
+  A column-side pad that floats, jumps between about 0.5 and 2 V, or never
+  reaches the level G reaches points at the diode or its joints. A row-side
+  pad that is low or noisy points at the socket pad, via or trace. Keep probes
+  on one pad at a time; a slipped probe between pads can short the 3.3 V line.
+
+Step E: stress test (to reproduce the "bad day" on demand)
+  With keyprobe capturing, repeat the bridge test while you:
+   - press lightly on the board next to the diode, and flex the PCB slightly;
+   - warm the area with a hairdryer to about 40-50 C (battery disconnected);
+   - breathe on it to add humidity.
+  Whichever one makes T chatter points at the cause: flex = cracked joint or
+  trace; heat = marginal joint or diode; humidity = flux leakage. Do the same
+  to G; G should stay clean.
+
+
+5. FIXES (ONE AT A TIME; CAPTURE AFTER EACH)
+--------------------------------------------
+Capture and analyze after every fix and stop at the first one that clears the
+chatter. Changing several things at once leaves you not knowing which one
+mattered.
+
+F1. Reflow the diode joints: add fresh flux, touch each joint 2-3 s with a
+    clean iron tip, add a little solder, check for a smooth concave fillet.
+    Keep iron time short; the diode and pads are small.
+F2. Hotswap socket (if present): reflow both socket joints with flux; if
+    contacts are loose or oxidized, replace the socket. Seat the switch
+    straight and fully.
+F3. Clean: scrub the whole T area with 99% IPA and a soft brush, then dry
+    completely (an hour, or longer if the board was wet). Re-measure Step C
+    leakage.
+F4. Replace the diode: remove with hot tweezers or drag solder with wick,
+    clean the pads, fit a same-type diode with the banded end toward the
+    COLUMN side. Check the orientation against G's diode and with diode mode
+    afterwards (Step C).
+F5. Damaged trace, via or lifted pad: scrape the solder mask just enough to
+    expose copper on each side and bridge with thin wire (30 AWG wire-wrap
+    wire) across the break, then tack it down.
+F6. Last resort: re-flow or replace the nice!nano's pin 18 and pin 6 joints.
+    Unlikely, since the same lines serve clean keys.
+
+If you cannot fix it: move shift, the mouse v-scroll key and Alt-Tab to another
+position in config/charybdis.keymap and leave position 13 as &none.
+
+
+6. DONE CRITERIA
+----------------
+ * 200 words of the "Next" test with the diag firmware: T shows 2 edges per
+   press, nothing under 20 ms, no odd edges. Run the same on A and V as well.
+ * Then reflash main (or a branch with release debounce 40 ms, press 10 ms) and
+   type normally for a week. The fault came and went, so a quiet afternoon
+   proves nothing. If it returns, run the capture again at once and compare to
+   the baseline: same signature means the fix did not hold; a new one means a
+   second fault.
+
+
+7. IF EVERYTHING PASSES BUT THE FAULT REMAINS
+---------------------------------------------
+Then the test ladder did not cover it. Re-check the premises: that the left
+half on USB is the one you typed on, that the swapped switch was a known-good
+one, and that the capture run used the debounce-0 firmware (shortest
+T gap near 10 ms means the old debounce is still on the board). Capture on
+the right half too, in case a second fault exists there.
