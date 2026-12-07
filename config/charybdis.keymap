@@ -186,7 +186,7 @@
             bindings = <
 &kp Q  &kp W                 &kp F          &kp P               &kp B           &kp J  &kp L                &kp U          &kp Y                 &kp SEMICOLON
 &kp A  &HRMLWait LEFT_ALT R  &HRML LCTRL S  &HRML LEFT_SHIFT T  &kp G           &kp M  &HRMR RIGHT_SHIFT N  &HRMR LCTRL E  &HRMRWait LEFT_ALT I  &kp O
-&kp Z  &kp X                 &kp C          &kp D               &kp V           &kp K  &kp H                &kp COMMA      &kp DOT               &kp SLASH
+&kp Z  &kp X                 &kp C          &kp D               &kp V           &kp K  &kp H                &kp COMMA      &kp DOT               &ltmouse 5 SLASH
                              &lt 4 ESCAPE   &lt 2 SPACE         &ltmouse 5 TAB                                             &lt 3 ENTER           &ltbackspace 1 BACKSPACE
             >;
         };
