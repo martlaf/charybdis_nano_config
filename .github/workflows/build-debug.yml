@@ -1,0 +1,11 @@
+name: Build ZMK firmware (debug logging)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    uses: zmkfirmware/zmk/.github/workflows/build-user-config.yml@v0.3
+    with:
+      build_matrix_path: build-debug.yaml
+      archive_name: firmware-debug

@@ -8,7 +8,9 @@ Layout is drawn using [Cem Aksoylar's keymap-drawer](https://github.com/caksoyla
 
 ## Troubleshooting
 
-After connecting the side(s) you want to troubleshoot to USB, and making sure the LOG variables are set in config/charybdis.conf, run:
+Daily-driver firmware ships without logging. To get logs, run the "Build ZMK firmware (debug logging)" workflow manually (Actions tab, "Run workflow"; it builds `build-debug.yaml`) and flash the `*_debug` artifacts.
+
+After connecting the side(s) you want to troubleshoot to USB, run:
 
 ```sh
 $ ls /dev/ttyACM*
